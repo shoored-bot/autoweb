@@ -1,0 +1,16 @@
+{
+  "states": [
+    {
+      "changed": [
+        "expanded"
+      ],
+      "file": "state-1.png",
+      "index": 0,
+      "kind": "menu",
+      "label": "카카오맵",
+      "sha256": "bdb5b7da30aa0b84202ad0ba0251513caa06dbb23591608d4f88e5e52674aca0"
+    }
+  ],
+  "url": "http://127.0.0.1:56158/?pnu=1114010300100310000",
+  "width": 1440
+}

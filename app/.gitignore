@@ -1,0 +1,5 @@
+.vercel
+.canal-api-key
+.building-hub-key
+__pycache__/
+*.pyc

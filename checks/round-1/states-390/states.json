@@ -1,0 +1,26 @@
+{
+  "states": [
+    {
+      "changed": [
+        "expanded"
+      ],
+      "file": "state-1.png",
+      "index": 0,
+      "kind": "menu",
+      "label": "메뉴 열기",
+      "sha256": "f846a936ec8b087e1b2b7344d71410aa2aaffca40ebb33ff37d7022d8b3468d3"
+    },
+    {
+      "changed": [
+        "expanded"
+      ],
+      "file": "state-2.png",
+      "index": 1,
+      "kind": "menu",
+      "label": "카카오맵",
+      "sha256": "900703fae8633159d91d07751ef27dd2334c87ded6d5ac28a51ca65985ded154"
+    }
+  ],
+  "url": "http://127.0.0.1:57016/",
+  "width": 390
+}

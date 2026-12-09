@@ -1,0 +1,357 @@
+<!-- 브이월드 WebGL 3D 지도를 지도 패널에 표시한다. -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>브이월드 3D 지도</title>
+  <style>html,body,#vmap{width:100%;height:100%;margin:0;overflow:hidden}    .view-controls{position:absolute;top:58px;right:12px;z-index:3;display:flex;align-items:flex-end;flex-direction:column;gap:4px}
+    .view-controls .orientation{display:flex;gap:4px}
+    #measurement-result{position:absolute;top:58px;left:8px;max-width:calc(100% - 135px);z-index:2;background:white;border-radius:4px;padding:6px 8px;font:13px system-ui;pointer-events:none}
+    @media (min-width: 768px){.view-controls{right:16px}}
+    #naviTopPannel3d{top:103px !important;right:12px !important;left:auto !important;max-height:calc(100% - 113px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+    #naviTopPannel3d .measurement-trigger{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:0 !important;background-image:none;line-height:1.1;box-sizing:border-box}
+    #naviTopPannel3d .measurement-trigger::before,#naviTopPannel3d .measurement-trigger::after{display:none !important}
+    .measurement-trigger span{font-size:15px;line-height:1}.measurement-trigger[aria-pressed="true"]{background:#e8edf5 !important}
+    @media (max-height: 650px){#naviTopPannel3d .dt-api-map--tool-bt{height:34px;min-height:34px}}
+    .view-controls button{padding:6px 10px;border:1px solid #ddd;border-radius:4px;background:#fff;color:#222;font:500 13px system-ui;cursor:pointer}
+  </style>
+  <script src="/map-keys.js"></script>
+  <script>
+    const key = window.MAP_KEYS?.vworld;
+    if (key) {
+      const query = new URLSearchParams({ version: '3.0', apiKey: key, domain: location.origin });
+      document.write('<script src="https://map.vworld.kr/js/webglMapInit.js.do?' + query + '"><\/script>');
+    }
+  </script>
+</head>
+<body>
+  <div id="vmap" aria-label="브이월드 3D 지도"></div>
+  <output id="measurement-result" aria-live="polite" hidden></output>
+  <div class="view-controls" role="group" aria-label="3D 시점">
+    <div class="orientation"><button id="north" type="button" disabled>정북</button>
+    <button id="vertical" type="button" disabled>수직</button></div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const lng = Number(params.get('lng') || 126.9782);
+    const lat = Number(params.get('lat') || 37.5666);
+    const level = Number(params.get('level') || 3);
+    const container = document.getElementById('vmap');
+    function showError() {
+      container.textContent = '브이월드 3D 지도를 불러오지 못했습니다. 브라우저의 WebGL 지원과 인증키를 확인해 주세요.';
+    }
+    try {
+      const map = new vw.Map();
+      const position = new vw.CameraPosition(
+        new vw.CoordZ(lng, lat, 350 * 2 ** (level - 3)),
+        new vw.Direction(0, -90, 0)
+      );
+      map.setOption({ mapId: 'vmap', initPosition: position, logo: true, navigation: true });
+      map.setMapId('vmap');
+      map.setInitPosition(position);
+      const north = document.getElementById('north');
+      const vertical = document.getElementById('vertical');
+      let marker;
+      let drawMarker;
+      window.addEventListener('message', (event) => {
+        if (event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'vworld-marker') return;
+        marker = event.data.marker;
+        drawMarker?.();
+      });
+      vw.ws3dInitCallBack = function () {
+        const { scene, camera, entities } = ws3d.viewer;
+        const pin = entities.add({
+          show: false,
+          billboard: {
+            image: new Cesium.PinBuilder().fromColor(Cesium.Color.RED, 40).toDataURL(),
+            verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+            disableDepthTestDistance: Infinity,
+          },
+        });
+        drawMarker = () => {
+          pin.show = Boolean(marker);
+          if (marker) pin.position = Cesium.Cartesian3.fromDegrees(marker.lng, marker.lat);
+          scene.requestRender();
+        };
+        drawMarker();
+
+        camera.moveEnd.addEventListener(() => {
+          const pixel = new Cesium.Cartesian2(scene.canvas.clientWidth / 2, scene.canvas.clientHeight / 2);
+          const point = scene.globe.pick(camera.getPickRay(pixel), scene) || camera.pickEllipsoid(pixel);
+          if (!point) return;
+          const coordinates = Cesium.Cartographic.fromCartesian(point);
+          window.parent.postMessage({
+            type: 'vworld-center',
+            lat: Cesium.Math.toDegrees(coordinates.latitude),
+            lng: Cesium.Math.toDegrees(coordinates.longitude),
+          }, location.origin);
+        });
+
+        const result = document.getElementById('measurement-result');
+        const { Cartesian3, Cartographic, Color } = Cesium;
+        const format = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
+        const toolbar = document.querySelector('#naviTopPannel3d .dt-api-map--tool-btns-measure');
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'dt-api-map--tool-bt measurement-trigger';
+        trigger.setAttribute('aria-pressed', 'false');
+        trigger.innerHTML = '<span aria-hidden="true">∠</span>경사도';
+        toolbar.append(trigger);
+
+        let measuring = false;
+        let start;
+        let startMarker;
+        let preview = [];
+        const results = [];
+        const lineStyle = { width: 3, material: Color.YELLOW, clampToGround: true,
+          classificationType: Cesium.ClassificationType.TERRAIN };
+        const closeIcon = document.createElement('canvas');
+        closeIcon.width = closeIcon.height = 32;
+        const icon = closeIcon.getContext('2d');
+        icon.fillStyle = '#1c2331';
+        icon.beginPath();
+        icon.arc(16, 16, 15, 0, Math.PI * 2);
+        icon.fill();
+        icon.strokeStyle = '#fff';
+        icon.lineWidth = 2.5;
+        icon.beginPath();
+        icon.moveTo(10, 10);
+        icon.lineTo(22, 22);
+        icon.moveTo(22, 10);
+        icon.lineTo(10, 22);
+        icon.stroke();
+        let lastResult;
+        const objectManager = ws3d.viewer.objectManager;
+        let nativeRun;
+        function addClose(position, native = false) {
+          return entities.add({ position, billboard: {
+            image: closeIcon, width: 18, height: 18,
+            pixelOffset: native ? new Cesium.Cartesian2(0, 20) : new Cesium.Cartesian2(0, -16), disableDepthTestDistance: Infinity,
+          } });
+        }
+        function removeResult(entry) {
+          if (entry.shape) entities.remove(entry.shape);
+          entry.nativeIds?.forEach((id) => objectManager.removeGeometryByID(id));
+          entities.remove(entry.close);
+        }
+        function saveNativeResult(run, position) {
+          if (nativeRun !== run || !run.ids.length) return;
+          results.push({ nativeIds: run.ids.splice(0), close: addClose(position, true) });
+          scene.requestRender();
+        }
+        // SDK 측정 결과의 도형 ID를 이번 측정 단위로 모은다.
+        for (const method of ['createTextLabel', 'createPixelPolylines', 'createPolygons']) {
+          const create = objectManager[method];
+          objectManager[method] = function (...args) {
+            const graphic = create.apply(this, args);
+            const run = nativeRun;
+            const group = args.at(-1);
+            if (!run || (group !== '$measureGraphicsGroupId$' && group !== '$measureGraphicsMarkerGroupId$')) return graphic;
+
+            for (const shape of Array.isArray(graphic) ? graphic : [graphic]) {
+              if (shape?.id != null) run.ids.push(shape.id);
+            }
+            const geometry = args[0];
+            if (run.kind === 'height' && method === 'createTextLabel' && vw.isRunning) {
+              saveNativeResult(run, Cartesian3.fromDegrees(geometry.x, geometry.y, geometry.z ?? 0));
+            } else if (method === run.kind) {
+              const { xCenter, yCenter, zCenter } = geometry.extent;
+              queueMicrotask(() => {
+                saveNativeResult(run, run.end ?? Cartesian3.fromDegrees(xCenter, yCenter, zCenter ?? 0));
+                if (nativeRun === run) nativeRun = undefined;
+              });
+            }
+            return graphic;
+          };
+        }
+        entities.add({ polyline: {
+          ...lineStyle,
+          positions: new Cesium.CallbackProperty(() => preview, false),
+          show: new Cesium.CallbackProperty(() => preview.length > 1, false),
+        } });
+        function showSlope(message) {
+          result.textContent = message;
+          result.hidden = !message;
+        }
+        function stopSlope() {
+          measuring = false;
+          start = undefined;
+          preview = [];
+          if (startMarker) entities.remove(startMarker);
+          startMarker = undefined;
+          trigger.setAttribute('aria-pressed', 'false');
+          scene.canvas.style.cursor = '';
+          showSlope('');
+          scene.requestRender();
+        }
+        function groundAt(pixel) {
+          return scene.globe.pick(camera.getPickRay(pixel), scene);
+        }
+        function slopeBetween(end) {
+          const first = Cartographic.fromCartesian(start);
+          const last = Cartographic.fromCartesian(end);
+          const horizontal = new Cesium.EllipsoidGeodesic(first, last).surfaceDistance;
+          if (horizontal < 0.01) return null;
+          const rise = Math.abs(last.height - first.height);
+          return '경사도 ' + format.format(Cesium.Math.toDegrees(Math.atan2(rise, horizontal)))
+            + '° · ' + format.format(rise / horizontal * 100) + '%';
+        }
+        trigger.addEventListener('click', () => {
+          if (measuring) {
+            stopSlope();
+            return;
+          }
+          nativeRun = undefined;
+          if (vw.isRunning) {
+            vw.MeasureLine.stop();
+            vw.MeasureArea.stop();
+            vw.MeasureHeight.stop();
+          }
+          measuring = true;
+          trigger.setAttribute('aria-pressed', 'true');
+          scene.canvas.style.cursor = 'crosshair';
+          showSlope('경사도를 잴 지면의 시작점을 클릭하세요.');
+        });
+        document.addEventListener('click', (event) => {
+          const sdkButton = event.target.closest('.dt-api-map--tool-btns-measure button');
+          if (sdkButton && sdkButton !== trigger) {
+            stopSlope();
+            const kind = sdkButton.matches('.dt-api-map--tool-bt-length') ? 'createPixelPolylines'
+              : sdkButton.matches('.dt-api-map--tool-bt-area') ? 'createPolygons'
+                : sdkButton.matches('.dt-api-map--tool-bt-height') ? 'height' : undefined;
+            nativeRun = kind ? { kind, ids: [] } : undefined;
+          }
+          if (sdkButton?.matches('.dt-api-map--tool-bt-reset, [onclick*="NavigationZoom.erase"]')) {
+            results.splice(0).forEach(removeResult);
+            lastResult = undefined;
+            scene.requestRender();
+          }
+        }, true);
+        function stopActiveMeasurement() {
+          if (measuring) stopSlope();
+          if (nativeRun?.kind === 'height') {
+            vw.MeasureHeight.stop();
+            nativeRun = undefined;
+            scene.requestRender();
+          }
+        }
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') stopActiveMeasurement();
+        });
+        const clicks = new Cesium.ScreenSpaceEventHandler(scene.canvas);
+        clicks.setInputAction(stopActiveMeasurement, Cesium.ScreenSpaceEventType.RIGHT_CLICK);
+        clicks.setInputAction(({ endPosition }) => {
+          if (!measuring || !start) return;
+          const end = groundAt(endPosition);
+          preview = end ? [start, end] : [];
+          scene.requestRender();
+        }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+        let pressedClose;
+        function closeAt(event) {
+          if (!results.length) return undefined;
+          const bounds = scene.canvas.getBoundingClientRect();
+          const pixel = new Cesium.Cartesian2(event.clientX - bounds.left, event.clientY - bounds.top);
+          const hits = scene.drillPick(pixel, undefined, 1, 1);
+          return results.find(({ close }) => hits.some(({ id }) => id === close));
+        }
+        scene.canvas.addEventListener('pointerdown', (event) => {
+          if (event.button === 2 && nativeRun && nativeRun.kind !== 'height') {
+            const bounds = scene.canvas.getBoundingClientRect();
+            nativeRun.end = groundAt(new Cesium.Cartesian2(event.clientX - bounds.left, event.clientY - bounds.top));
+          }
+          if (event.button !== 0) return;
+          pressedClose = closeAt(event);
+          if (pressedClose) event.stopImmediatePropagation();
+        }, true);
+        scene.canvas.addEventListener('pointerup', (event) => {
+          if (!pressedClose) return;
+          event.stopImmediatePropagation();
+          const entry = pressedClose;
+          pressedClose = undefined;
+          if (entry !== closeAt(event)) return;
+          deleteMeasurement(entry);
+        }, true);
+        function deleteMeasurement(entry) {
+          results.splice(results.indexOf(entry), 1);
+          removeResult(entry);
+          if (lastResult === entry) {
+            lastResult = undefined;
+            if (!measuring) showSlope('');
+          }
+          scene.requestRender();
+        }
+        scene.canvas.addEventListener('pointercancel', () => { pressedClose = undefined; });
+        clicks.setInputAction(({ position }) => {
+          if (results.length) {
+            const hits = scene.drillPick(position, undefined, 1, 1);
+            const entry = results.find(({ close }) => hits.some(({ id }) => id === close));
+            if (entry) {
+              deleteMeasurement(entry);
+              return;
+            }
+          }
+          const point = groundAt(position);
+          if (!point) return;
+          if (measuring) {
+            if (!start) {
+              start = point;
+              startMarker = entities.add({ position: start, point: {
+                color: Color.YELLOW, pixelSize: 7, disableDepthTestDistance: Infinity,
+              } });
+              showSlope('지면의 끝점을 클릭하세요.');
+            } else {
+              const message = slopeBetween(point);
+              if (!message) {
+                showSlope('시작점과 다른 지면의 위치를 클릭하세요.');
+                return;
+              }
+              const shape = entities.add({
+                position: point,
+                polyline: { ...lineStyle, positions: [start, point] },
+                label: { text: message, font: '13px system-ui', showBackground: true,
+                  backgroundColor: Color.fromCssColorString('#1c2331'),
+                  horizontalOrigin: Cesium.HorizontalOrigin.RIGHT,
+                  pixelOffset: new Cesium.Cartesian2(-12, -16), disableDepthTestDistance: Infinity },
+              });
+              const close = addClose(point);
+              lastResult = { shape, close };
+              results.push(lastResult);
+              stopSlope();
+              showSlope(message);
+            }
+            scene.requestRender();
+            return;
+          }
+          if (vw.isRunning) return;
+          const coordinates = Cartographic.fromCartesian(point);
+          window.parent.postMessage({
+            type: 'vworld-click',
+            lat: Cesium.Math.toDegrees(coordinates.latitude),
+            lng: Cesium.Math.toDegrees(coordinates.longitude),
+          }, location.origin);
+        }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+        function setView(heading, pitch) {
+          const pixel = new Cesium.Cartesian2(scene.canvas.clientWidth / 2, scene.canvas.clientHeight / 2);
+          const target = scene.globe.pick(camera.getPickRay(pixel), scene) || camera.pickEllipsoid(pixel);
+          if (target) {
+            const range = Cesium.Cartesian3.distance(camera.positionWC, target);
+            camera.lookAt(target, new Cesium.HeadingPitchRange(heading, pitch, range));
+            camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+          } else {
+            camera.setView({ orientation: { heading, pitch, roll: 0 } });
+          }
+          scene.requestRender();
+        }
+        north.onclick = () => setView(0, camera.pitch);
+        vertical.onclick = () => setView(camera.heading, -Math.PI / 2);
+        north.disabled = false;
+        vertical.disabled = false;
+      };
+      map.start();
+    } catch {
+      showError();
+    }
+  </script>
+</body>
+</html>

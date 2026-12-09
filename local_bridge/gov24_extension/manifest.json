@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "OOA 정부24 도우미",
+  "version": "0.1.9",
+  "description": "지도 도구(ooa)에서 고른 필지의 토지(임야)대장 다량신청을 평소 크롬에서 자동으로 입력·신청하고 문서출력의 [인쇄]까지 눌러 줍니다. 로그인은 직접 합니다.",
+  "permissions": ["storage", "tabs", "scripting", "contentSettings"],
+  "host_permissions": ["https://www.gov.kr/*", "https://plus.gov.kr/*", "http://127.0.0.1:8000/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.gov.kr/*", "https://plus.gov.kr/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

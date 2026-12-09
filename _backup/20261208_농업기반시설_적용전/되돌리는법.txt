@@ -1,0 +1,8 @@
+주변 농업기반시설(RAWRIS) 기능을 되돌리는 방법 (2026-12-08 적용)
+1. 이 폴더의 SolarPanel.jsx, setback.js, vercel.json 을 app 폴더의 원래 자리로 덮어쓰기
+   - app\components\SolarPanel.jsx
+   - app\components\setback.js (이번에 바뀌지 않았지만 같이 보관)
+   - app\vercel.json
+2. app\api\agri-facilities.py 파일 삭제
+3. deploy-vercel.bat 으로 다시 배포
+또는 Claude 에게 "농업기반시설 되돌려줘"라고 말하면 됨.

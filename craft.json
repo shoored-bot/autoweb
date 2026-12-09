@@ -1,0 +1,310 @@
+{
+  "version": 5,
+  "name": "removed.invalid",
+  "request": "이 웹사이트 다시 만들기",
+  "target": {
+    "kind": "website",
+    "url": "https://removed.invalid/map?pnu=1114010300100310000"
+  },
+  "stack": "Next.js + TypeScript",
+  "status": "ready",
+  "note": "Ready: about 90% like the original, 8 of 8 claims hold.",
+  "created_ms": 1796213440942,
+  "updated_ms": 1796215196019,
+  "checks": [
+    {
+      "round": 1,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 84.30886008236824,
+      "note": "1440 px: 84% alike (layout 90%, detail 77%; page height 900 vs 900 px); 768 px: 87% alike (layout 90%, detail 84%; page height 900 vs 900 px); 390 px: 83% alike (layout 83%, detail 82%; page height 900 vs 900 px); text 100% alike; structure 95% alike; missing parts: 4 images; at 1440 px: the main: 6 per row vs 5; at 768 px: the main: 4 per row vs 5; at 390 px: the main: 4 per row vs 3 | opened menus and pop-ups at 1440 px: the \"카카오맵\" menu 60% alike | opened menus and pop-ups at 390 px: the \"카카오맵\" menu 61% alike",
+      "artifacts": [
+        "checks\\round-1\\screenshot-1440.png",
+        "checks\\round-1\\screenshot-768.png",
+        "checks\\round-1\\screenshot-390.png"
+      ],
+      "at_ms": 1796214357897,
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page logs no errors the original doesn't",
+          "passed": true
+        },
+        {
+          "title": "The start page loads every file it asks for",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 390 px",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 87.44083243819006,
+      "note": "1440 px: 87% alike (layout 90%, detail 83%; page height 900 vs 900 px); 768 px: 89% alike (layout 93%, detail 86%; page height 900 vs 900 px); 390 px: 86% alike (layout 88%, detail 85%; page height 900 vs 900 px); text 100% alike; structure 95% alike; missing parts: 4 images; at 1440 px: the main: 6 per row vs 5; at 768 px: the main: 4 per row vs 5; at 390 px: the main: 4 per row vs 3 | opened menus and pop-ups at 1440 px: the \"카카오맵\" menu 62% alike | opened menus and pop-ups at 390 px: the \"카카오맵\" menu 64% alike",
+      "artifacts": [
+        "checks\\round-0\\screenshot-1440.png",
+        "checks\\round-0\\screenshot-768.png",
+        "checks\\round-0\\screenshot-390.png"
+      ],
+      "at_ms": 1796214447796,
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page logs no errors the original doesn't",
+          "passed": true
+        },
+        {
+          "title": "The start page loads every file it asks for",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 390 px",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 87.4411196367716,
+      "note": "1440 px: 87% alike (layout 90%, detail 83%; page height 900 vs 900 px); 768 px: 89% alike (layout 93%, detail 86%; page height 900 vs 900 px); 390 px: 86% alike (layout 88%, detail 85%; page height 900 vs 900 px); text 100% alike; structure 96% alike; missing parts: 3 images; at 768 px: the main: 2 per row vs 5; at 390 px: the main: 2 per row vs 3 | opened menus and pop-ups at 1440 px: the \"카카오맵\" menu 62% alike | opened menus and pop-ups at 390 px: the \"카카오맵\" menu 64% alike",
+      "artifacts": [
+        "checks\\round-0\\screenshot-1440.png",
+        "checks\\round-0\\screenshot-768.png",
+        "checks\\round-0\\screenshot-390.png"
+      ],
+      "at_ms": 1796214517584,
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page logs no errors the original doesn't",
+          "passed": true
+        },
+        {
+          "title": "The start page loads every file it asks for",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 390 px",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 90.18718903325583,
+      "note": "1440 px: 90% alike (layout 94%, detail 85%; page height 900 vs 900 px); 768 px: 91% alike (layout 96%, detail 86%; page height 900 vs 900 px); 390 px: 89% alike (layout 93%, detail 86%; page height 900 vs 900 px); text 100% alike; structure 96% alike; missing parts: 3 images; at 768 px: the main: 2 per row vs 5; at 390 px: the main: 2 per row vs 3 | opened menus and pop-ups at 1440 px: the \"카카오맵\" menu 62% alike | opened menus and pop-ups at 390 px: the \"카카오맵\" menu 64% alike",
+      "artifacts": [
+        "checks\\round-0\\screenshot-1440.png",
+        "checks\\round-0\\screenshot-768.png",
+        "checks\\round-0\\screenshot-390.png"
+      ],
+      "at_ms": 1796214627600,
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page logs no errors the original doesn't",
+          "passed": true
+        },
+        {
+          "title": "The start page loads every file it asks for",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 390 px",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 90.18718903325583,
+      "note": "1440 px: 90% alike (layout 94%, detail 85%; page height 900 vs 900 px); 768 px: 91% alike (layout 96%, detail 86%; page height 900 vs 900 px); 390 px: 89% alike (layout 93%, detail 86%; page height 900 vs 900 px); text 100% alike; structure 96% alike; missing parts: 3 images; at 768 px: the main: 2 per row vs 5; at 390 px: the main: 2 per row vs 3 | opened menus and pop-ups at 1440 px: the \"카카오맵\" menu 62% alike | opened menus and pop-ups at 390 px: the \"카카오맵\" menu 64% alike",
+      "artifacts": [
+        "checks\\round-0\\screenshot-1440.png",
+        "checks\\round-0\\screenshot-768.png",
+        "checks\\round-0\\screenshot-390.png"
+      ],
+      "at_ms": 1796214871839,
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page logs no errors the original doesn't",
+          "passed": true
+        },
+        {
+          "title": "The start page loads every file it asks for",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 390 px",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 90.18718903325583,
+      "note": "1440 px: 90% alike (layout 94%, detail 85%; page height 900 vs 900 px); 768 px: 91% alike (layout 96%, detail 86%; page height 900 vs 900 px); 390 px: 89% alike (layout 93%, detail 86%; page height 900 vs 900 px); text 100% alike; structure 96% alike; missing parts: 3 images; at 768 px: the main: 2 per row vs 5; at 390 px: the main: 2 per row vs 3 | opened menus and pop-ups at 1440 px: the \"카카오맵\" menu 62% alike | opened menus and pop-ups at 390 px: the \"카카오맵\" menu 64% alike",
+      "artifacts": [
+        "checks\\round-0\\screenshot-1440.png",
+        "checks\\round-0\\screenshot-768.png",
+        "checks\\round-0\\screenshot-390.png"
+      ],
+      "at_ms": 1796215187520,
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page logs no errors the original doesn't",
+          "passed": true
+        },
+        {
+          "title": "The start page loads every file it asks for",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"카카오맵\" menu opens in the build at 390 px",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "agent_session": "22a26cb9-b183-41a6-88d5-f8c7da8cb943",
+  "agent_session_by": "claude-code",
+  "agent_session_deep": true,
+  "capture_deep": true,
+  "allowed_actions": [
+    "tool:web_walkthrough_record",
+    "tool:build_command_run",
+    "tool:web_site_open"
+  ],
+  "last_reply": "I'll look at how the original does address search and the map switching, then wire up the same services in our copy.Now the component that shows the real Kakao, Naver, Google or VWorld map when a key is set.Adding a converter between real coordinates and the stand-in map, then connecting everything in the page.Now the state and handlers in the page.Build succeeded; the parcel-number rule gives the same code as the original for the default address (1114010300 + 1 + 0031 + 0000). Running the comparison check.The original does this with each map company's own map code and an API key registered to its own site. Address search goes through Kakao's address lookup, and the parcel number (PNU) is built from the result. Parcel outlines come from its own server.\n\nI connected our copy the same way. Once you put keys in the key settings file (map-keys.js), Kakao, Naver, Google and VWorld show real maps, and address search works too. A searched or clicked address then fills in its parcel number automatically, and the 토지이용계획 link uses it. With a VWorld key, the parcel's outline is also drawn on the map.\n\nI couldn't test any of this live because there are no keys yet. Without keys, everything stays on the stand-in map as before, and the appearance check still passes at 90%. You need to get the keys yourself (Kakao's JavaScript key and the others) and register this site's address with each service.",
+  "asset_budget_usd": 5.0,
+  "generate_assets": false
+}

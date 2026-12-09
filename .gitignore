@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.vercel/
+.venv/
+__pycache__/
+*.pyc
+.canal-api-key
+.building-hub-key
+.env
+.env.local
+.env.*.local
+*.log

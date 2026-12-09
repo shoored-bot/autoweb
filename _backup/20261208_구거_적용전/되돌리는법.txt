@@ -1,0 +1,5 @@
+'필지 주변 구거·수로(50m)' 기능을 되돌리는 방법 (2026-12-08 적용)
+- 이 폴더의 geo.js, setback.js, setbackShapes.js, SolarPanel.jsx 를 app\components\ 에 덮어쓰면
+  구거 기능 적용 직전(= RAWRIS 면 전체 목록 칸이 있던 상태)으로 돌아감.
+- RAWRIS 칸까지 모두 없애려면 _backup\20261208_농업기반시설_적용전\되돌리는법.txt 를 따름.
+- 덮어쓴 뒤 deploy-vercel.bat 으로 다시 배포. 또는 Claude 에게 "구거 기능 되돌려줘".
