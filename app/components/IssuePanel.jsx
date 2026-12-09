@@ -22,7 +22,7 @@ async function post(path, body) {
 const noSubmit = (e) => { if (e.key === 'Enter') e.preventDefault(); };
 
 export default function IssuePanel({ parcels }) {
-  const [docs, setDocs] = useState({ landuse: true, ledger: false, registry: false });
+  const [docs, setDocs] = useState({ landuse: false, ledger: false, registry: false });
   const [usage, setUsage] = useState('열람');
   const [scope, setScope] = useState('말소사항포함');
   const [building, setBuilding] = useState(false);

@@ -779,9 +779,9 @@ export default function MapTool() {
         const last = paths[paths.length - 1];
         const nextPts = [...last.pts, p];
         paths[paths.length - 1] = { ...last, pts: nextPts };
-        // 반경 검토는 중심점(1번째 클릭) -> 반경 끝점(2번째 클릭)으로 즉시 완성
+        // 반경 검토는 중심점(1번째 클릭) -> 반경 끝점(2번째 클릭)으로 원 하나 완성 후 다음 원을 이어서 그림 (더블클릭 시 종료)
         if (m.mode === 'radius' && nextPts.length >= 2) {
-          return { mode: null, paths };
+          return { ...m, paths: [...paths, { type: 'radius', pts: [] }] };
         }
         return { ...m, paths };
       });
@@ -1464,7 +1464,9 @@ export default function MapTool() {
 
               {curMeasure.mode && !toast && (
                 <div className={`toast${isMobile ? ' top-mobile' : ''}`}>
-                  지도를 눌러 점을 찍고, 두 번 눌러 측정을 마치세요.
+                  {curMeasure.mode === 'radius'
+                    ? '중심점과 끝점을 눌러 반경을 계속 그릴 수 있어요. 두 번 눌러 마치세요.'
+                    : '지도를 눌러 점을 찍고, 두 번 눌러 측정을 마치세요.'}
                 </div>
               )}
               {toast && <div className={`toast${isMobile ? ' top-mobile' : ''}`}>{toast}</div>}
